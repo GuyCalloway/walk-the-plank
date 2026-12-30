@@ -4,10 +4,10 @@ Milestone checklist, what is done, what is next, and open questions for a person
 
 ## Status at a glance
 
-| Milestone      | Status                                                                    |
-| -------------- | ------------------------------------------------------------------------- |
+| Milestone      | Status                                                                                                  |
+| -------------- | ------------------------------------------------------------------------------------------------------- |
 | M0 Foundations | In progress — repo on GitHub, CI green on main and on a real PR; blocked on Cloudflare account + domain |
-| M1–M9          | Not started                                                               |
+| M1–M9          | Not started                                                                                             |
 
 ## M0 Foundations
 
