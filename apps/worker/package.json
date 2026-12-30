@@ -1,0 +1,22 @@
+{
+  "name": "@inkwell/worker",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "build": "tsc -b --noEmit",
+    "typecheck": "tsc -b --noEmit",
+    "test": "vitest run",
+    "deploy:staging": "wrangler deploy --env staging",
+    "deploy:production": "wrangler deploy --env production"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "@cloudflare/vitest-plugin": "1.13.2",
+    "@cloudflare/workers-types": "5.20261227.1",
+    "typescript": "7.1.2",
+    "vitest": "4.1.12",
+    "wrangler": "4.177.0"
+  }
+}

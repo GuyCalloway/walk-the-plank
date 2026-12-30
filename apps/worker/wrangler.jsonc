@@ -1,0 +1,35 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "inkwell-worker",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": {
+    "directory": "../web/dist",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application"
+  },
+  "observability": {
+    "enabled": true
+  },
+  "env": {
+    "dev": {
+      "name": "inkwell-worker-dev",
+      "vars": {
+        "ENVIRONMENT": "dev"
+      }
+    },
+    "staging": {
+      "name": "inkwell-worker-staging",
+      "vars": {
+        "ENVIRONMENT": "staging"
+      }
+    },
+    "production": {
+      "name": "inkwell-worker-production",
+      "vars": {
+        "ENVIRONMENT": "production"
+      }
+    }
+  }
+}
