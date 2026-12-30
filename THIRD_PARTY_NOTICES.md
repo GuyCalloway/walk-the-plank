@@ -1,6 +1,6 @@
 # THIRD_PARTY_NOTICES.md
 
-Third-party code, data and services used by Inkwell, with licence and attribution notes. Update this file whenever a new dependency, dataset or word list is added.
+Third-party code, data and services used by Walk the Plank, with licence and attribution notes. Update this file whenever a new dependency, dataset or word list is added.
 
 ## Runtime dependencies (M0)
 

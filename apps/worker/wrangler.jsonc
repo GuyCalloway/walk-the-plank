@@ -1,6 +1,6 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "inkwell-worker",
+  "name": "walk-the-plank-worker",
   "main": "src/index.ts",
   "compatibility_date": "2026-12-01",
   "compatibility_flags": ["nodejs_compat"],
@@ -14,19 +14,19 @@
   },
   "env": {
     "dev": {
-      "name": "inkwell-worker-dev",
+      "name": "walk-the-plank-worker-dev",
       "vars": {
         "ENVIRONMENT": "dev"
       }
     },
     "staging": {
-      "name": "inkwell-worker-staging",
+      "name": "walk-the-plank-worker-staging",
       "vars": {
         "ENVIRONMENT": "staging"
       }
     },
     "production": {
-      "name": "inkwell-worker-production",
+      "name": "walk-the-plank-worker-production",
       "vars": {
         "ENVIRONMENT": "production"
       }

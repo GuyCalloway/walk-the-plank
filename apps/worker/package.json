@@ -1,5 +1,5 @@
 {
-  "name": "@inkwell/worker",
+  "name": "@walk-the-plank/worker",
   "private": true,
   "version": "0.0.0",
   "type": "module",
