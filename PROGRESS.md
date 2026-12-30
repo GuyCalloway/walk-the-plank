@@ -6,7 +6,7 @@ Milestone checklist, what is done, what is next, and open questions for a person
 
 | Milestone      | Status                                                                    |
 | -------------- | ------------------------------------------------------------------------- |
-| M0 Foundations | In progress — scaffolding done locally, blocked on HUMAN checkpoint below |
+| M0 Foundations | In progress — repo on GitHub, CI green on main and on a real PR; blocked on Cloudflare account + domain |
 | M1–M9          | Not started                                                               |
 
 ## M0 Foundations
@@ -22,10 +22,11 @@ Done so far:
 - [x] `AGENTS.md`, `PROGRESS.md` (this file), `DECISIONS.md`, `THIRD_PARTY_NOTICES.md` written.
 - [x] `pnpm install && pnpm lint && pnpm typecheck && pnpm test && pnpm build` all pass locally. Dependency versions were bumped from memorised (stale) ones to what the npm registry actually serves today — see `DECISIONS.md`.
 - [x] Smoke-tested locally: `wrangler dev` serves the built web app shell at `/` (contains "Inkwell") and `/api/health` returns `{"ok":true}`.
-- [ ] CI running on a real pull request, posting a preview URL — blocked until the repo exists on GitHub (see HUMAN checkpoint below).
-- [ ] A staging URL serves the app shell — blocked on a Cloudflare account and deploy (see HUMAN checkpoint below).
+- [x] Pushed to `https://github.com/GuyCalloway/walk-the-plank` (`main`). CI (`gh run` 52786849703) passed on the push: lint, typecheck, test, build all green.
+- [x] CI running on a real pull request — opened and merged [PR #1](https://github.com/GuyCalloway/walk-the-plank/pull/1) (bumping `actions/checkout`, `actions/setup-node`, `pnpm/action-setup` to current major versions, since the first `main` run flagged them as targeting a deprecated Node 20 runtime). Both the checks job and the preview-deploy job ran and passed on the PR; the deploy job's actual `wrangler` upload step is correctly skipped (no Cloudflare secrets yet).
+- [ ] CI posting an actual preview URL, and a staging URL serving the app shell — both need the Cloudflare account and domain, see HUMAN checkpoint below.
 
-**Not yet done, deliberately:** git repository initialised locally but nothing committed yet — holding off on the first commit until the GitHub-repository question below is answered, so the first push goes to the right place.
+**Note:** "CI runs on every pull request" is proven in the sense that matters right now (the workflow triggers, builds, lints, type-checks and tests on a PR, and the preview-deploy job's conditional guard works correctly). It does not yet post a real preview URL, because there's no Cloudflare account or API token to deploy with.
 
 ### HUMAN checkpoint — M0
 
@@ -33,15 +34,16 @@ Per `PLAN.md`, M0 ends with:
 
 > **HUMAN:** provide the Cloudflare account (Workers Paid plan), domain and GitHub repository.
 
-**What I need from you:**
+**Resolved:** 2026-12-30 — repo is `https://github.com/GuyCalloway/walk-the-plank`. Scaffold pushed to `main`, and CI's PR path proven via PR #1.
 
-1. **GitHub repository.** Should I create a new repository under your account/org and push this code, or do you already have one you want me to push to? I need its name/URL (and, if private, confirmation I should push now vs. you creating it first).
-2. **Cloudflare account.** A Workers Paid plan account (Durable Objects with SQLite storage need the paid plan). Once you have it, I'll need:
+**Still needed from you:**
+
+1. **Cloudflare account.** A Workers Paid plan account (Durable Objects with SQLite storage need the paid plan). Once you have it, I'll need:
    - the account ID,
-   - an API token with Workers Scripts, Workers KV, D1 and R2 edit permissions (for later milestones), added as `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` repo secrets — I won't ask you to paste the token value into chat; add it directly as a GitHub Actions secret, or tell me and I'll explain how via `gh secret set`.
-3. **Domain.** What domain should staging/production serve from (e.g. `inkwell.app`)? Do you already own it, or does it need registering?
+   - an API token with Workers Scripts, Workers KV, D1 and R2 edit permissions (for later milestones), added as `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` repo secrets — I won't ask you to paste the token value into chat; add it directly as a GitHub Actions secret (`gh secret set CLOUDFLARE_API_TOKEN --repo GuyCalloway/walk-the-plank`, or via the repo's Settings → Secrets and variables → Actions), or tell me and I'll run the `gh secret set` command for a value you paste at the prompt.
+2. **Domain.** What domain should staging/production serve from (e.g. `inkwell.app`)? Do you already own it, or does it need registering?
 
-**My recommendation:** create the GitHub repo first (even empty), so I can push this scaffold and let CI run on a real pull request next. The Cloudflare account and domain can follow once the repo and CI are working, since M0's first two acceptance checks don't need them.
+Once both exist, the remaining M0 acceptance checks (a real preview URL on PRs, a staging URL serving the app shell) can be finished, and M1 can start.
 
 ## Open questions log
 
