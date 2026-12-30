@@ -11,7 +11,11 @@
     "deploy:staging": "wrangler deploy --env staging",
     "deploy:production": "wrangler deploy --env production"
   },
-  "dependencies": {},
+  "dependencies": {
+    "@walk-the-plank/engine": "workspace:*",
+    "@walk-the-plank/game-thirty-one": "workspace:*",
+    "@walk-the-plank/protocol": "workspace:*"
+  },
   "devDependencies": {
     "@cloudflare/vitest-plugin": "1.13.2",
     "@cloudflare/workers-types": "5.20261227.1",

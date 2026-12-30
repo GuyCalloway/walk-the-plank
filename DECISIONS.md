@@ -2,6 +2,13 @@
 
 One entry per decision this plan leaves open. Newest first.
 
+## 2026-12-30 — `RoomDO` built; hello-timeout and host-handover each pick a different timer mechanism
+
+- **Choice:** `apps/worker/src/room-do.ts` (the real Durable Object) enforces the "no hello within 5s closes the socket" rule with a plain `setTimeout`, not a Durable Object alarm — the one alarm slot per DO is reserved for `RoomEngine`'s own unified timer queue (host handover, room expiry, per-game timers), which the DO's `alarm()` handler reads from SQL and dispatches via `persistence.loadTimers().filter(t => t.at <= now)`.
+- **Options considered:** merging the hello-timeout into the same SQL-backed timer queue (fully alarm-driven, survives hibernation) vs. a separate in-memory `setTimeout` (simple, but lost if the object hibernates before it fires).
+- **Reason:** a DO can only have one alarm scheduled at a time, and the hello-timeout is a short-lived, connection-scoped concern that doesn't need to survive hibernation in practice (a hibernating object isn't actively failing to receive a hello from a socket that's still open and idle in the same way). Documented as a known gap in `room-do.ts`'s own comment — revisit if it matters once this runs under real traffic rather than local dev. The DO-integration test suite (`apps/worker/src/room-do.test.ts`) therefore covers the 4 testable M1 acceptance checks directly (join/chat/presence, reconnect-with-token, eviction/wake via `evictDurableObject`, the 5s hello timeout as a real-time wait), but does not independently re-test host-handover-via-alarm at the DO level — that logic is already fully covered by `packages/engine`'s unit tests; the DO's own alarm-dispatch _wiring_ (not the handover logic itself) is only lightly exercised, since `EXPIRE_AFTER_MS`/`HOST_HANDOVER_MS` aren't easily shrunk for a fast test.
+- **Also:** `apps/worker/src/index.ts` hand-declares `export interface Env` (rather than generating it with `wrangler types`) and merges it into the ambient `Cloudflare.Env` namespace via `declare global { namespace Cloudflare { interface Env extends WorkerEnv {} } }` (with `WorkerEnv` as a non-colliding alias for the local `Env`, since `interface Env extends Env` inside the augmentation otherwise resolves to itself). This is needed because `cloudflare:test`'s exported `env` (used in `room-do.test.ts`) is typed against `Cloudflare.Env`, which only picks up bindings declared this way.
+
 ## 2026-12-30 — `packages/engine` and `packages/protocol` built together, ahead of M1's own Durable Object
 
 - **Choice:** wrote the full `GameDefinition`/`RoomEngine`/`Persistence` contract (`packages/engine`) and the wire protocol (`packages/protocol`) in the same push as M1, before `apps/worker`'s `RoomDO` exists.
