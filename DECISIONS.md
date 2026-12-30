@@ -2,6 +2,48 @@
 
 One entry per decision this plan leaves open. Newest first.
 
+## 2026-12-30 — `packages/engine` and `packages/protocol` built together, ahead of M1's own Durable Object
+
+- **Choice:** wrote the full `GameDefinition`/`RoomEngine`/`Persistence` contract (`packages/engine`) and the wire protocol (`packages/protocol`) in the same push as M1, before `apps/worker`'s `RoomDO` exists.
+- **Options considered:** strictly sequential milestones (finish M1's `RoomDO` first, against ad hoc message handling, then build the engine for M2) vs. building the shared contracts first since the DO is just an adapter over them.
+- **Reason:** the user asked for a playable local MVP covering M1–M4 in one continuous push. `RoomEngine` depends only on an injectable `Persistence` interface, not on `ctx.storage.sql` or real WebSockets, so it is fully unit-testable under plain Vitest now; `apps/worker/src/room-do.ts` (not yet written) will be a thin adapter wiring real Durable Object storage and the Hibernation API into this already-tested engine.
+
+## 2026-12-30 — `RoomEngine`'s moderation effect auto-passes until M6
+
+- **Choice:** `Effect.kind === 'moderate'` is resolved synchronously as `{ verdict: 'pass' }` inside `RoomEngine.runEffects`, rather than left pending or calling a real moderation worker.
+- **Options considered:** block the submitting action until a (nonexistent) moderation worker responds, vs. stub a `'pass'` verdict now and revisit at M6.
+- **Reason:** M6 (moderation pipeline) hasn't been built yet, but M4 (Telephone Sketch) needs drawings/captions to resolve so the game isn't blocked. This stub must be removed/replaced when M6 adds the real moderation worker — a hardcoded blocklist pre-filter (`packages/engine/src/blocklist.ts`) still runs before this for chat text in the meantime, but it is explicitly not real moderation.
+
+## 2026-12-30 — Protocol extensions beyond PLAN.md's literal message sketch
+
+- **Choice:** `hello` gained optional `name`/`avatar` fields for first-time join, and a new `room { snapshot }` server message broadcasts lobby/room-level state (players, host, phase, recent chat) on every change.
+- **Options considered:** sticking strictly to the message shapes PLAN.md spells out (which focus on in-game `view` messages) vs. extending them for the lobby concerns M1 needs immediately.
+- **Reason:** `packages/protocol` is formally an M2 deliverable, built now because M1 needed a protocol right away. PLAN.md's "Protocol" section is explicitly non-exhaustive for lobby/room-level messages.
+
+## 2026-12-30 — Bot/leak-test harness lives in `packages/engine/src/testing.ts`, not `tools/bots/`
+
+- **Choice:** `simulateGame`/`assertNoLeak`/`makePlayers` are exported from `packages/engine`, not from a separate `tools/bots` package as PLAN.md's repo layout names.
+- **Options considered:** building it where PLAN.md says (`tools/bots/`) vs. co-locating it with the engine it drives, for speed.
+- **Reason:** speed of initial implementation; every `GameDefinition` test (e.g. `packages/games/thirty-one`) already imports from `@walk-the-plank/engine`, so this avoided an extra workspace package for the first game. Revisit if `tools/bots` needs to grow beyond what a single game's test file needs (e.g. a CLI, cross-game benchmarking).
+
+## 2026-12-30 — Thirty-One's bot-simulation count kept at PLAN.md's number (1,000)
+
+- **Choice:** `packages/games/thirty-one/src/rules.test.ts` runs the full 1,000 random games PLAN.md specifies for this game, directly in the regular (CI-run) test suite, rather than a slower opt-in "nightly" script.
+- **Options considered:** scaling down to a smaller count for a faster default suite vs. keeping PLAN's number now that it's measured.
+- **Reason:** 1,000 games for this simple a ruleset runs in well under a second (observed inside a test file matching the rest of the suite in \~200ms). Revisit per-game if a future game's bot suite is slow enough to justify a separate nightly job.
+
+## 2026-12-30 — Thirty-One's timeout/leave behavior: forced minimal move, not PLAN-specified
+
+- **Choice:** if the 15-second turn timer fires, or the player to move leaves, Thirty-One forces that player to say exactly one more number (the smallest legal move) rather than ending the round or skipping the turn.
+- **Options considered:** auto-play the smallest legal amount (chosen) vs. skip the player's turn entirely vs. end the round with them as the automatic loser.
+- **Reason:** PLAN.md calls for "a 15-second turn timer" for Thirty-One but doesn't specify timeout behavior (unlike some other games in CONCEPT.md that define an explicit timeout rule). A minimal forced move keeps the round moving without unilaterally deciding its outcome for a player who may just be slow, not quitting.
+
+## 2026-12-30 — `packages/games/*` tsconfigs need `"DOM"` in `lib`, same as `packages/engine`
+
+- **Choice:** added a shared `packages/games/tsconfig.base.json` (extending the root `tsconfig.base.json`) with `lib: ["ES2022", "DOM"]`, for every game package to extend.
+- **Options considered:** per-package `lib` overrides (as first tried for `packages/games/thirty-one`) vs. one shared base for all game packages.
+- **Reason:** `@walk-the-plank/protocol` and `@walk-the-plank/engine` have no build step — their `package.json#main`/`#types` point straight at `src/*.ts`, and there are no TS project references between workspace packages (removed earlier after a `TS6310` conflict with `noEmit`). Without references, `tsc -b` type-checks an imported package's source directly inside the importing package's own compiler options, so any package that imports `@walk-the-plank/engine` (which uses Web Crypto globals like `crypto`/`TextEncoder`) needs `"DOM"` in its own `lib` array too, not just engine's. A shared base avoids repeating this for every future game package.
+
 ## 2026-12-30 — `@cloudflare/vitest-pool-workers` replaced by `@cloudflare/vitest-plugin`
 
 - **Choice:** `@cloudflare/vitest-plugin@1.13.2` instead of `@cloudflare/vitest-pool-workers`. The worker's `vitest.config.ts` now uses `cloudflareTest({ wrangler: { configPath: './wrangler.jsonc' } })` as a Vite plugin (per its shipped type declarations), not the old `defineWorkersConfig({ test: { poolOptions: { workers: { wrangler: ... } } } })` shape.
