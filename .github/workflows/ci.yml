@@ -54,7 +54,7 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
 
-      - run: pnpm --filter @inkwell/web build
+      - run: pnpm --filter @walk-the-plank/web build
 
       - name: Deploy preview
         if: ${{ env.CLOUDFLARE_API_TOKEN != '' }}

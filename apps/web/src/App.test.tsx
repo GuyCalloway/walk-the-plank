@@ -3,8 +3,8 @@ import { describe, expect, it } from 'vitest';
 import { App } from './App';
 
 describe('App', () => {
-  it('renders the Inkwell heading', () => {
+  it('renders the Walk the Plank heading', () => {
     const html = renderToStaticMarkup(<App />);
-    expect(html).toContain('Inkwell');
+    expect(html).toContain('Walk the Plank');
   });
 });

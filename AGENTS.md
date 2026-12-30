@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Exact commands to install, run, test and deploy Inkwell. Keep this file in sync with reality: if a command here stops working, fix the command or the thing it runs, in the same change.
+Exact commands to install, run, test and deploy Walk the Plank. Keep this file in sync with reality: if a command here stops working, fix the command or the thing it runs, in the same change.
 
 ## Install
 
@@ -22,7 +22,7 @@ pnpm dev:worker   # wrangler dev for apps/worker, http://localhost:8787
 The worker serves the web app's built static assets at `../web/dist`, so for the worker to serve real pages, build the web app first:
 
 ```sh
-pnpm --filter @inkwell/web build
+pnpm --filter @walk-the-plank/web build
 pnpm dev:worker
 ```
 
@@ -36,16 +36,16 @@ pnpm test         # Vitest in every package
 pnpm build        # build every package
 ```
 
-Run a single package's scripts with `pnpm --filter <name> <script>`, e.g. `pnpm --filter @inkwell/worker test`.
+Run a single package's scripts with `pnpm --filter <name> <script>`, e.g. `pnpm --filter @walk-the-plank/worker test`.
 
 ## Deploy
 
 Deploys need Cloudflare account credentials that are not yet configured (see `PROGRESS.md`, M0 HUMAN checkpoint). Once `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` are set as repository secrets and `wrangler login` or equivalent CI auth is in place:
 
 ```sh
-pnpm --filter @inkwell/web build
-pnpm --filter @inkwell/worker deploy:staging
-pnpm --filter @inkwell/worker deploy:production
+pnpm --filter @walk-the-plank/web build
+pnpm --filter @walk-the-plank/worker deploy:staging
+pnpm --filter @walk-the-plank/worker deploy:production
 ```
 
 Production deploys require a person's approval per the release process in `PLAN.md`.
