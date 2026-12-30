@@ -4,14 +4,14 @@ Milestone checklist, what is done, what is next, and open questions for a person
 
 ## Status at a glance
 
-| Milestone              | Status                                                                                                                                                               |
-| ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| M0 Foundations         | In progress — repo on GitHub, CI green on main and on a real PR; deferred on Cloudflare account + domain, see below                                                  |
-| M1 Rooms and realtime  | In progress — `packages/protocol` and `packages/engine` (the shared room/lobby logic) built and tested; `apps/worker`'s real `RoomDO` Durable Object not started yet |
-| M2 Engine and protocol | In progress — engine contracts done; Thirty-One (`packages/games/thirty-one`) built, tested, passes its 1,000-game bot suite and leak test                           |
-| M3 Draw pad            | Not started                                                                                                                                                          |
-| M4 Telephone Sketch    | Not started                                                                                                                                                          |
-| M5–M9                  | Not started                                                                                                                                                          |
+| Milestone              | Status                                                                                                                                                      |
+| ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| M0 Foundations         | In progress — repo on GitHub, CI green on main and on a real PR; deferred on Cloudflare account + domain, see below                                         |
+| M1 Rooms and realtime  | Done locally — real `RoomDO` Durable Object working end to end under `wrangler dev`; only "two real phones on staging" deferred (no Cloudflare account yet) |
+| M2 Engine and protocol | In progress — engine contracts done; Thirty-One (`packages/games/thirty-one`) built, tested, passes its 1,000-game bot suite and leak test                  |
+| M3 Draw pad            | Not started                                                                                                                                                 |
+| M4 Telephone Sketch    | Not started                                                                                                                                                 |
+| M5–M9                  | Not started                                                                                                                                                 |
 
 ## M0 Foundations
 
@@ -63,10 +63,11 @@ Done so far:
 - [x] `packages/protocol` (`@walk-the-plank/protocol`): zod schemas for every client→server message (`hello`, `chat`, `intent`, `ping`, `startGame`) and the server→client message union (`welcome`, `room`, `chat`, `timer`, `error`, `upgradeRequired`), plus `RoomSnapshot`/`PlayerSummary`/`ChatMessageOut` types. Extends PLAN.md's message sketch in two documented ways — see `DECISIONS.md`.
 - [x] `packages/engine`'s `RoomEngine` (see M2 below — built together) implements the full lobby lifecycle: first joiner becomes host, token-based reconnect restores the same `playerId` and a full snapshot, host handover after a 60s grace period if the host disconnects (cancelled if they reconnect first), room expiry after 7 days of inactivity, chat with a blocklist pre-filter and a per-player rate limit (5 messages / 5s), and a unified SQL-backed timer queue (one alarm at a time, idempotent firing) covering all three.
 - [x] 26 unit tests (`packages/engine/src/room-engine.test.ts`, `rng.test.ts`) using an in-memory `Persistence` fake — no Workers runtime needed. Covers join/host, reconnect, host handover (including the cancel-on-reconnect and fire-twice-is-a-no-op cases), chat broadcast/blocklist/rate-limit, host-only game start, intent routing, and — directly exercising the "survives eviction and wake" acceptance check — building a **second**, fresh `RoomEngine` over the same persistence and asserting its rebuilt state hashes identically to the live one.
-- [ ] `apps/worker/src/room-do.ts`: the actual Durable Object wiring `RoomEngine` to real `ctx.storage.sql` and the WebSocket Hibernation API (`acceptWebSocket`, `webSocketMessage`, `webSocketClose`, `alarm()`). Not started.
-- [ ] Durable Object binding + SQLite migration in `apps/worker/wrangler.jsonc`. Not started.
-- [ ] `apps/worker/src/index.ts`: `POST /api/rooms` (code generation/collision retry) and `GET /api/rooms/:code/ws` (upgrade, forwarded to the room's DO). Not started.
-- [ ] Integration tests against the real DO via `@cloudflare/vitest-plugin` (three clients join/chat/see presence; reconnect with token; eviction/wake via `evictDurableObject`; no-hello-within-5s closes the socket). Not started — will sit alongside the already-passing unit tests above, not replace them.
+- [x] `apps/worker/src/room-do.ts`: the real `RoomDO` Durable Object. Wires `RoomEngine` to `apps/worker/src/sql-persistence.ts` (a `Persistence` implementation over `ctx.storage.sql`, mirroring the in-memory fake's semantics) and to the WebSocket Hibernation API (`acceptWebSocket`, `webSocketMessage`, `webSocketClose`, `webSocketError`, `alarm()`). Per-socket player identity survives hibernation via `ws.serializeAttachment`/`deserializeAttachment`, not an in-memory map.
+- [x] Durable Object binding + SQLite migration in `apps/worker/wrangler.jsonc` (`durable_objects.bindings`, `migrations[0].new_sqlite_classes`).
+- [x] `apps/worker/src/index.ts`: `POST /api/rooms` (random 4-letter vowel-free code, retried up to 10 times via the DO's own `createRoom()` collision check) and `GET /api/rooms/:code/ws` (upgrade, forwarded to the room's DO with the code attached as a query param).
+- [x] 6 integration tests (`apps/worker/src/room-do.test.ts`) against the real DO via `@cloudflare/vitest-plugin`: room creation; three clients join/chat/see presence; reconnect-with-token restores the same `playerId` and a full snapshot; room state survives `evictDurableObject`; a socket that never sends `hello` is closed after 5 real seconds. (Host-handover-via-alarm isn't separately re-tested at this level — already covered by `packages/engine`'s unit tests; see `DECISIONS.md` for why.)
+- [x] Hand-verified against a real `wrangler dev` server (not just the test harness): created a room over HTTP, opened two real WebSocket connections from a plain Node script, joined both, saw presence update, sent a chat message, started a Thirty-One game, and played a move — all end to end.
 - [ ] Two real phones joining by link on staging. Deferred along with the rest of Cloudflare deployment.
 
 ## M2 Engine and protocol (in progress)
